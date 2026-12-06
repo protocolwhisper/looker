@@ -4,7 +4,7 @@
 	"main": "./worker/index.js",
 	"workers_dev": true,
 	"vars": {
-		"DEMO_RPC_PUBLIC_URL": "https://ethereum-sepolia-rpc.publicnode.com"
+		"DEMO_RPC_PUBLIC_URL": "https://testnet.hashio.io/api"
 	},
 	"build": {
 		"command": "bun build web/wrap.js --minify --outfile landing/wrap/app.js",

@@ -45,7 +45,7 @@ Open the URL printed by Wrangler, usually `http://localhost:8787`. Use that orig
 
 ## RPC demo and metrics
 
-Look up the two demo routes with `GET /api/rpc/routes`. Both accept `{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}`. The sponsored route `POST /api/rpc/sponsored` uses a public Sepolia RPC by default and is free to the caller. The paid route `POST /call/rpc-paid` returns the gateway's x402 challenge when its gateway is configured. [API dashboard](https://looker.protocol-eth.workers.dev/dashboard/)
+Look up the two demo routes with `GET /api/rpc/routes`. Both accept `{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}`. The sponsored route `POST /api/rpc/sponsored` uses Hashio on Hedera Testnet (chain ID 296) by default and is free to the caller. The paid route `POST /call/rpc-paid` returns the gateway's x402 challenge when its gateway is configured. [API dashboard](https://looker.protocol-eth.workers.dev/dashboard/)
 
 Sign in with your existing Looker passkey to view request counts, failures, and response times. The Worker records hourly aggregates for the routes it serves. The dashboard covers the most recent 24 buckets.
 

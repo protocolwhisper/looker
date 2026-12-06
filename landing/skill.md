@@ -9,7 +9,7 @@ The demo origin is `https://looker.protocol-eth.workers.dev`. Use a gateway supp
 
 ## Choose a demo route
 
-1. Read `GET /api/rpc/routes` on the demo origin. Check the reported upstream, network, and each route's `available` flag. Use the public testnet label when discovery reports the public upstream.
+1. Read `GET /api/rpc/routes` on the demo origin. Check the reported upstream, network, and each route's `available` flag. The default upstream is Hashio on Hedera Testnet (chain ID 296).
 2. Send this same JSON body to either available route.
 
    ```json

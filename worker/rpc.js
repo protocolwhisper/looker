@@ -21,7 +21,7 @@ function rpcError(id, code, message, status) {
 export function rpcDemoRoutes(env) {
   const custom = Boolean(httpsUrl(env.RPC_UPSTREAM_URL));
   return {
-    network: custom ? env.RPC_NETWORK || 'Custom EVM RPC' : 'Ethereum Sepolia',
+    network: custom ? env.RPC_NETWORK || 'Custom EVM RPC' : 'Hedera Testnet',
     upstream: custom ? 'custom' : 'public testnet',
     routes: [
       { mode: 'sponsored', path: SPONSORED_RPC_PATH, method: METHOD, available: Boolean(custom || httpsUrl(env.DEMO_RPC_PUBLIC_URL)) },
