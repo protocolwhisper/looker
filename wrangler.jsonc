@@ -1,0 +1,24 @@
+{
+	"name": "looker",
+	"compatibility_date": "2026-12-06",
+	"main": "./worker/index.js",
+	"workers_dev": true,
+	"assets": {
+		"directory": "./landing",
+		"run_worker_first": [
+			"/api/prompts"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "PROMPTS",
+			"database_name": "looker-prompts",
+			"database_id": "4d33f08d-32a9-43b5-95ff-508957c94927"
+		}
+	],
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	}
+}

@@ -34,12 +34,13 @@
       <div class="gateway-body">
         <form class="discovery-form" aria-describedby="demo-scope">
           <label for="intent">What do you need an API for?</label>
-          <p id="demo-scope">Try the sample catalog. Suggestions and prices are illustrative.</p>
+          <p id="demo-scope">Suggestions and prices are illustrative. We save custom prompts and their match results for analysis and remove them from the active database after seven days on a daily schedule. Leave out personal information and secrets.</p>
           <textarea id="intent" rows="2" maxlength="400" required placeholder="Summarize public Hedera token transfers for account 0.0.789"></textarea>
           <div class="discovery-actions">
             <button type="button" class="sample" disabled>Use example prompt</button>
             <button type="submit" class="button button-dark" disabled>Look into</button>
           </div>
+          <p id="prompt-storage-status" role="status"></p>
         </form>
         <noscript><p>Enable JavaScript to try API discovery.</p></noscript>
         <div class="discovery-result">
@@ -47,7 +48,7 @@
           <div id="route-match" hidden>
             <strong>Hedera Token Transfer Summary</strong>
             <p>Summarizes public token transfers for a Hedera account.</p>
-            <div class="route"><span>POST</span> <code>/call/lookup</code></div>
+            <div class="route"><span>POST</span> <code>/call/transfer-summary</code></div>
             <pre><code id="match-body"></code></pre>
             <dl class="match-details">
               <div><dt>Network</dt><dd>Hedera Testnet</dd></div>
@@ -140,17 +141,39 @@
         result.hidden = !applies;
         if (!applies) {
           feedback.textContent = 'No match in the sample catalog. Try a Hedera account ID or a token-transfer request.';
-          return;
+          return 'no-match';
         }
-        body.textContent = JSON.stringify({ account: account || '<account ID>' });
+        body.textContent = JSON.stringify({
+          account: account || '<account ID>',
+          token: '0.0.300',
+          start_second: 1700000000,
+          end_second: 1700000005
+        });
         feedback.textContent = account
           ? 'Suggested API for account ' + account
           : 'Suggested API. Add a Hedera account ID to complete the request.';
+        return 'transfer-summary';
       }
 
-      form.addEventListener('submit', event => {
+      const storageStatus = document.getElementById('prompt-storage-status');
+      form.addEventListener('submit', async event => {
         event.preventDefault();
-        suggestRoute();
+        const submitted = prompt.value.trim();
+        const outcome = suggestRoute();
+        storageStatus.textContent = '';
+        find.disabled = true;
+        try {
+          const response = await fetch('/api/prompts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: submitted, result: outcome })
+          });
+          if (!response.ok) throw new Error('Prompt storage unavailable');
+        } catch {
+          storageStatus.textContent = 'Could not save your prompt.';
+        } finally {
+          find.disabled = false;
+        }
       });
       sample.addEventListener('click', () => {
         prompt.value = 'Summarize public Hedera token transfers for account 0.0.789.';

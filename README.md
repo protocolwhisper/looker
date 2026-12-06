@@ -71,6 +71,33 @@ The importer accepts local or HTTPS OpenAPI JSON with an inline, flat scalar req
 
 The CLI loads `.env` from the working directory. Exported variables take precedence. Reimport the route after changing the recipient, asset, or price, which are saved in the route JSON.
 
+## Publish the landing page on Cloudflare
+
+From the repository root, sign in to Cloudflare and create the prompts database with Wrangler.
+
+```sh
+npx wrangler@4 login
+npx wrangler@4 d1 create looker-prompts
+```
+
+In `wrangler.jsonc`, add the `database_id` printed by Wrangler to the existing `PROMPTS` binding. Then apply the migration and deploy.
+
+```sh
+npx wrangler@4 d1 migrations apply PROMPTS --remote
+npx wrangler@4 deploy
+```
+
+Wrangler prints the public URL after deployment. The Worker serves the landing page and stores the custom prompt, the discovery result (`transfer-summary` or `no-match`), and the submission time in D1. The built-in example runs in the browser. At 03:00 UTC every day, the Worker deletes rows that are at least seven days old from the active database. D1 Time Travel can still recover older database states within its backup window. The Rust payment gateway runs as a separate service.
+
+To count the recorded matches and misses, run:
+
+```sh
+npx wrangler@4 d1 execute PROMPTS --remote --command \
+  "SELECT result, COUNT(*) AS submissions FROM custom_prompts WHERE result IS NOT NULL GROUP BY result"
+```
+
+To clear all saved prompts immediately, run `npx wrangler@4 d1 execute PROMPTS --remote --command 'DELETE FROM custom_prompts'`.
+
 ## Run the tests
 
 ```sh
