@@ -5,4 +5,5 @@
 !.env.example
 !.env.buyer.example
 /adapters/node_modules/
+/node_modules/
 /.wrangler/

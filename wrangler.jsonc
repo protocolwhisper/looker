@@ -6,14 +6,15 @@
 	"assets": {
 		"directory": "./landing",
 		"run_worker_first": [
-			"/api/prompts"
+			"/api/prompts",
+			"/api/valuation"
 		]
 	},
 	"d1_databases": [
 		{
 			"binding": "PROMPTS",
 			"database_name": "looker-prompts",
-			"database_id": "4d33f08d-32a9-43b5-95ff-508957c94927"
+			"database_id": "6f2ab0c9-72a6-46b6-b5b4-9eb3e52eba5f"
 		}
 	],
 	"triggers": {

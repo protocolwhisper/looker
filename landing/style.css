@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body, figure, p, h1, h2, h3 { margin: 0; }
 a { color: inherit; text-decoration: none; }
-button, textarea, pre, code { font: inherit; }
+button, input, textarea, pre, code { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .hero {
@@ -118,10 +118,8 @@ h2 { font-size: clamp(3rem, 5.3vw, 5rem); }
 .gateway { scroll-margin-top: 20px; }
 .discovery-form { display: grid; gap: 8px; }
 .discovery-form label { font-weight: 650; }
-.discovery-form textarea {
+.discovery-form textarea, .valuation-form input {
   width: 100%;
-  min-height: 76px;
-  resize: vertical;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -129,6 +127,10 @@ h2 { font-size: clamp(3rem, 5.3vw, 5rem); }
   color: var(--ink);
   font: inherit;
 }
+.discovery-form textarea { min-height: 76px; resize: vertical; }
+.valuation-form { max-width: 42rem; }
+.valuation-form input { min-height: 44px; }
+#valuation-keyword-help { color: var(--muted); font-size: .875rem; }
 .discovery-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .discovery-actions .button { border-radius: 5px; color: white; }
 .sample { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }

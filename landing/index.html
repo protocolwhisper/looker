@@ -23,7 +23,7 @@
       <p>Turn an existing API route into an x402 endpoint. Agents can discover it, see the price, and pay for a single call.</p>
       <div class="actions">
         <a class="button button-dark" href="#demo">Try API discovery</a>
-        <a class="button button-quiet" href="#how">See how it works</a>
+        <a class="button button-quiet" href="#valuation">Check API demand</a>
       </div>
     </div>
     <section class="gateway" id="demo" aria-label="API discovery demo">
@@ -70,6 +70,19 @@
     </div>
   </header>
   <main>
+    <section class="section" id="valuation">
+      <div class="section-heading"><h2>Check demand for your API.</h2></div>
+      <form class="discovery-form valuation-form" aria-describedby="valuation-scope">
+        <p id="valuation-scope">See how often related topics appear in Looker’s discovery prompts from the past seven days. The result is a demand signal.</p>
+        <label for="valuation-url">API URL</label>
+        <input id="valuation-url" type="url" required maxlength="2048" placeholder="https://api.example.com/weather">
+        <label for="valuation-keywords">Keywords <small>(optional)</small></label>
+        <input id="valuation-keywords" type="text" maxlength="245" placeholder="weather, forecast" aria-describedby="valuation-keyword-help">
+        <p id="valuation-keyword-help">Enter up to six comma-separated terms, or use keywords from the URL.</p>
+        <div class="discovery-actions"><button type="submit" class="button button-dark" disabled>Check demand</button></div>
+        <p id="valuation-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
     <section class="section" id="how">
       <div class="section-heading">
         <div><p class="eyebrow">How it works</p><h2>From a custom job<br>to a paid API call.</h2></div>
