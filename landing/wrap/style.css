@@ -1,0 +1,29 @@
+.provider-page { min-height: 100vh; background: var(--mist); }
+.provider-header { background: var(--deep-blue); color: white; }
+.provider-header .nav { min-height: 66px; border-bottom: 0; }
+.provider-header .mark { --mark-center: var(--deep-blue); }
+.provider-main { max-width: 760px; padding-block: 52px; }
+.provider-main h1 { margin: 0 0 12px; font-size: clamp(2.6rem, 7vw, 4.5rem); }
+.provider-main > p, .provider-card p { color: var(--muted); }
+.provider-card { margin-top: 24px; padding: clamp(16px, 4vw, 28px); border: 1px solid var(--line); border-radius: 12px; background: white; }
+.provider-form, .provider-field, .provider-grid { display: grid; gap: 14px; }
+.provider-field { gap: 5px; }
+.provider-field label { font-weight: 650; }
+.provider-field p { font-size: .875rem; }
+.provider-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.provider-field input, .provider-field select, .provider-field textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font: inherit; }
+.provider-field textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: .875rem; }
+.provider-field input[type="file"] { max-width: 20rem; }
+.provider-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.provider-buttons .button { border: 1px solid var(--line); border-radius: 5px; }
+.provider-buttons button:not(.button-dark) { background: white; color: var(--ink); }
+.provider-buttons .button-dark { color: white; }
+.provider-buttons .button:disabled { opacity: .55; cursor: default; }
+.provider-link { color: var(--blue); text-decoration: underline; }
+.provider-result { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.provider-result h2 { font-size: 2rem; }
+.provider-result dl { display: grid; gap: 10px; }
+.provider-result dl div { display: grid; grid-template-columns: 8rem 1fr; gap: 8px; }
+.provider-result dd { margin: 0; overflow-wrap: anywhere; font-weight: 650; }
+.provider-result p, #provider-status { margin-top: 12px; }
+[role="status"]:empty { display: none; }

@@ -7,3 +7,4 @@
 /adapters/node_modules/
 /node_modules/
 /.wrangler/
+/landing/wrap/app.js

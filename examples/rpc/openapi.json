@@ -1,0 +1,29 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Looker demo RPC upstream", "version": "0.1.0" },
+  "paths": {
+    "/api/rpc/sponsored": {
+      "post": {
+        "summary": "Read the current block height",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": { "type": "string" },
+                  "id": { "type": "integer" },
+                  "method": { "type": "string" }
+                },
+                "required": ["jsonrpc", "id", "method"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "JSON-RPC block height" } }
+      }
+    }
+  }
+}

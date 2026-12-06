@@ -1,0 +1,15 @@
+.dashboard { max-width: 920px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.dashboard h2 { font-size: 1.8rem; margin-bottom: 8px; }
+.dashboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dashboard-heading button { background: white; border: 1px solid var(--line); border-radius: 5px; }
+.dashboard [role="status"]:not(:empty), .dashboard-skill { margin-top: 12px; }
+.dashboard-totals { display: flex; flex-wrap: wrap; gap: 16px 38px; }
+.dashboard-totals dt { color: var(--muted); }
+.dashboard-totals dd { margin: 0; font-size: 1.65rem; font-weight: 650; }
+.traffic-chart { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; gap: 3px; height: 110px; margin: 8px 0 18px; border-bottom: 1px solid var(--line); }
+.traffic-chart span { min-height: 2px; background: var(--blue); border-radius: 2px 2px 0 0; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; text-align: left; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: 8px 10px 8px 0; border-top: 1px solid var(--line); }
+.table-wrap td:not(:first-child) { white-space: nowrap; }

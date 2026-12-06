@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrap an API · Looker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/wrap/style.css">
+  <script type="module" src="/wrap/app.js"></script>
+</head>
+<body class="provider-page">
+  <header class="provider-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Looker</a>
+      <a href="/dashboard/">API dashboard</a>
+    </nav>
+  </header>
+  <main class="section provider-main">
+    <h1>Wrap an API</h1>
+    <p>Prepare an x402 route for the Looker gateway on Hedera Testnet.</p>
+    <section class="provider-card" id="provider-auth" aria-label="Provider sign-in">
+      <p>Already created a Looker passkey? Use it to sign in again on this device or one where it syncs.</p>
+      <div class="provider-buttons">
+        <button type="button" class="button button-dark" id="passkey-sign-in" disabled>Sign in with passkey</button>
+        <button type="button" class="button" id="passkey-register" disabled>Create a passkey</button>
+      </div>
+      <noscript><p>Enable JavaScript to use passkeys and create a route draft.</p></noscript>
+    </section>
+    <p id="provider-status" role="status" aria-live="polite"></p>
+    <section class="provider-card" id="provider-builder" aria-label="Route builder" hidden>
+      <form class="provider-form">
+        <div class="provider-field">
+          <label for="provider-json">OpenAPI JSON</label>
+          <textarea id="provider-json" rows="6" required maxlength="512000" spellcheck="false" placeholder="Paste your OpenAPI JSON here"></textarea>
+          <div class="provider-buttons">
+            <label for="provider-spec">Upload a JSON file</label>
+            <input id="provider-spec" type="file" accept=".json,application/json">
+            <button type="button" class="button" id="provider-example">Try an example</button>
+            <button type="button" class="button" id="provider-read">Find POST endpoints</button>
+          </div>
+          <p>Use a POST operation with an inline, flat JSON request schema.</p>
+          <p id="provider-spec-status" role="status"></p>
+        </div>
+        <div class="provider-field">
+          <label for="provider-path">POST operation</label>
+          <select id="provider-path" name="path" required disabled><option value="">Load an OpenAPI spec first</option></select>
+        </div>
+        <div class="provider-field">
+          <label for="provider-origin">Upstream HTTPS origin</label>
+          <input id="provider-origin" name="origin" type="url" required maxlength="2048" placeholder="https://api.example.com">
+        </div>
+        <div class="provider-field">
+          <label for="provider-slug">Route name</label>
+          <input id="provider-slug" name="slug" required maxlength="80" pattern="[a-z0-9\-]+" placeholder="weather-lookup">
+        </div>
+        <div class="provider-grid">
+          <div class="provider-field">
+            <label for="provider-amount">Price per call in tinybars</label>
+            <input id="provider-amount" name="amount" type="number" min="1" max="9007199254740991" step="1" required placeholder="100000">
+            <p>100,000 tinybars equals 0.001 HBAR.</p>
+          </div>
+          <div class="provider-field">
+            <label for="provider-recipient">Public Hedera Testnet account</label>
+            <input id="provider-recipient" name="recipient" required maxlength="62" placeholder="0.0.1234">
+            <p>Enter the account that should receive payment.</p>
+          </div>
+        </div>
+        <div class="provider-buttons">
+          <button type="submit" class="button button-dark" id="provider-preview" disabled>Preview route</button>
+          <button type="button" class="button" id="provider-sign-out">Sign out</button>
+          <a class="provider-link" href="/dashboard/">View API dashboard</a>
+        </div>
+        <p id="provider-draft-status" role="status"></p>
+      </form>
+      <div class="provider-result" id="provider-result" hidden>
+        <h2>Route preview</h2>
+        <dl>
+          <div><dt>Gateway route</dt><dd id="preview-route"></dd></div>
+          <div><dt>Price per call</dt><dd id="preview-amount"></dd></div>
+          <div><dt>Pay to</dt><dd id="preview-recipient"></dd></div>
+        </dl>
+        <div class="provider-buttons">
+          <a class="button button-dark" id="provider-download" download>Download route JSON</a>
+          <a class="provider-link" href="https://github.com/protocolwhisper/looker/blob/main/docs/guide.md#wrap-your-own-api">Gateway setup</a>
+        </div>
+        <p>Start the Rust gateway with this file to serve the route.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,21 +1,30 @@
 ---
 name: looker
-description: Find an API route for a custom job on a Looker gateway, inspect x402 payment terms on Hedera Testnet, or prepare an existing OpenAPI POST route for publication through Looker.
+description: Discover Looker RPC demo routes, read a block height for free, inspect or pay a Hedera Testnet x402 quote, or prepare an OpenAPI POST route for the Looker gateway.
 ---
 
 # Looker
 
-Looker wraps existing JSON POST endpoints in an x402 payment flow. The current gateway serves one configured route per instance. Use a gateway URL supplied by the user or configured in the project. ENS discovery and Particle CS approval are planned.
+The demo origin is `https://looker.protocol-eth.workers.dev`. Use a gateway supplied by the user for other routes.
 
-## Find a route for a job
+## Choose a demo route
 
-1. Read `GET /routes` on the configured gateway. Compare each route's description and input schema with the user's job. If the gateway URL or required inputs are missing, ask for them. If no route fits, say which capability is missing.
-2. Present the matched route, required JSON body, and advertised price. For a transfer summary, get the account, token, and time window from the caller or their context.
-3. When testing the quote, send the exact JSON to `POST /call/<route-id>` without a payment signature. HTTP 402 is the payment challenge. Decode the Base64 `PAYMENT-REQUIRED` header and report the amount, asset, network, and recipient before asking the user to authorize a paid call.
-4. For an authorized payment, use the project's `adapters/sign-hedera.mjs` and the buyer's local signing configuration. Keep signing keys local. Retry the same URL with the same body and the Base64-encoded payment JSON in `PAYMENT-SIGNATURE`. After a settlement with an uncertain result, reconcile it before creating another payment. For an ordinary retry, reuse the original request and signed payment.
+1. Read `GET /api/rpc/routes` on the demo origin. Check the reported upstream, network, and each route's `available` flag. Use the public testnet label when discovery reports the public upstream.
+2. Send this same JSON body to either available route.
 
-## Prepare a route for publication
+   ```json
+   {"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}
+   ```
 
-1. Use a trusted OpenAPI JSON document and upstream URL. Identify the POST operation, route ID, price in tinybars, and public Hedera Testnet payout account. The importer supports inline, flat scalar JSON request schemas.
-2. From the Looker checkout, use `cargo run -- import <openapi> <upstream-url> <operation-path> <route-id>`. Read the checkout's README for the current environment settings. The seller's public recipient is sufficient to configure the gateway.
-3. Show the generated configuration for review. When asked to serve it, use the checkout's `serve` command with a dedicated state directory for that gateway process. Verify the advertised route through `GET /routes` before presenting it to callers.
+3. Use `POST /api/rpc/sponsored` for the free call. The hex `result` is the latest block height. Use `POST /call/rpc-paid` if the user requests the paid path and discovery reports it available. An unsigned request asks for the x402 quote without paying.
+4. For a different gateway, read `GET /routes` and match the operation and required inputs to the user's job before calling `POST /call/<route-id>`.
+
+## Handle a paid x402 route
+
+1. Send the exact request without a payment signature. On HTTP 402, decode the Base64 `PAYMENT-REQUIRED` header and inspect the amount, asset, network, and public recipient. Get authorization for those terms before signing a payment.
+2. Use the checkout's `adapters/sign-hedera.mjs` with the buyer's local signing configuration. Retry the same URL with the same body and the Base64-encoded payment JSON in `PAYMENT-SIGNATURE`.
+3. Reuse the original signed payment for an ordinary retry. Reconcile uncertain settlement before generating a new payment.
+
+## Prepare a route draft
+
+Use the [route builder](https://looker.protocol-eth.workers.dev/wrap/) with a Looker passkey, or the CLI importer with trusted OpenAPI JSON. Choose a POST operation with an inline, flat scalar request schema. Set the price in tinybars and the seller's public Hedera Testnet payout account. Download the draft and use a dedicated state directory when serving it. [Gateway setup guide](https://github.com/protocolwhisper/looker/blob/main/docs/guide.md#wrap-your-own-api)

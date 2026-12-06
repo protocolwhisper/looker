@@ -43,6 +43,24 @@ bun run dev
 
 Open the URL printed by Wrangler, usually `http://localhost:8787`. Use that origin in the `curl` example above to test the route against your local D1 database.
 
+## RPC demo and metrics
+
+Look up the two demo routes with `GET /api/rpc/routes`. Both accept `{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}`. The sponsored route `POST /api/rpc/sponsored` uses a public Sepolia RPC by default and is free to the caller. The paid route `POST /call/rpc-paid` returns the gateway's x402 challenge when its gateway is configured. [API dashboard](https://looker.protocol-eth.workers.dev/dashboard/)
+
+Sign in with your existing Looker passkey to view request counts, failures, and response times. The Worker records hourly aggregates for the routes it serves. The dashboard covers the most recent 24 buckets.
+
+Set the Wrangler secret `RPC_UPSTREAM_URL` to an HTTPS JSON-RPC endpoint to use your own upstream. Set the Worker variable `RPC_NETWORK` to its network name. Keep any URL that contains credentials in the secret.
+
+For the paid route, prepare the gateway configuration with your own public Hedera Testnet payout account.
+
+```sh
+mkdir -p state
+cargo run -- import examples/rpc/openapi.json https://looker.protocol-eth.workers.dev \
+  /api/rpc/sponsored rpc-paid 100000 0.0.0 "$LOOKER_RECIPIENT" > state/rpc-paid.json
+```
+
+Host the Rust gateway with a persistent state directory and use the Worker origin as its public origin. Set the Wrangler secret `RPC_PAID_GATEWAY_URL` to that gateway's HTTPS `/call/rpc-paid` endpoint. Verify the public route returns HTTP 402 with the expected payment terms before attempting settlement. [Agent skill](https://looker.protocol-eth.workers.dev/skill.md)
+
 ## Quickstart with the SQLite example
 
 You’ll need Rust with Cargo, SQLite 3.38+, curl, and a public Hedera Testnet account ID for the seller. The example charges 100,000 tinybars (0.001 HBAR) through Blocky402 Testnet.
@@ -105,6 +123,12 @@ The signer uses the seller settings as its default recipient, asset, and maximum
 Use one gateway process per state directory. A confirmed settlement can replay its saved response using the original signed payment. If settlement is uncertain, reconcile against the facilitator and Hedera before taking further payment.
 
 ## Wrap your own API
+
+Sign in with a passkey, upload an OpenAPI JSON file, choose a POST operation, and enter a price in tinybars and a public Hedera Testnet account ID. Download the route draft and pass it to the Rust gateway. [Open the route builder](https://looker.protocol-eth.workers.dev/wrap/)
+
+```sh
+cargo run -- serve path/to/downloaded-route.json http://127.0.0.1:8080 127.0.0.1:8080 state/api-payments
+```
 
 Start a JSON upstream that accepts `POST /lookup`, then import and serve the route. Replace the example spec, upstream origin, and path with your API details as needed.
 

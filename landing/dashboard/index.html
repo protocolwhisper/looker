@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API dashboard · Looker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/wrap/style.css">
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script type="module" src="/dashboard/app.js"></script>
+</head>
+<body class="provider-page">
+  <header class="provider-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Looker</a>
+      <a href="/wrap/">Wrap an API</a>
+    </nav>
+  </header>
+  <main class="section provider-main dashboard">
+    <h1>API dashboard</h1>
+    <p id="rpc-network">Loading RPC routes…</p>
+    <div class="dashboard-grid">
+      <section class="provider-card">
+        <h2>Sponsored RPC</h2>
+        <p id="sponsored-summary">Free to the caller.</p>
+        <div class="provider-buttons">
+          <button type="button" class="button button-dark" id="sponsored-run" disabled>Get block height</button>
+        </div>
+        <p id="sponsored-result" role="status"></p>
+      </section>
+      <section class="provider-card">
+        <h2>Paid RPC</h2>
+        <p id="paid-summary">Hedera Testnet x402.</p>
+        <div class="provider-buttons">
+          <button type="button" class="button" id="paid-run" disabled>Request payment terms</button>
+        </div>
+        <p id="paid-result" role="status"></p>
+      </section>
+    </div>
+    <section class="provider-card" aria-labelledby="usage-heading">
+      <div class="dashboard-heading">
+        <h2 id="usage-heading">API traffic</h2>
+        <button type="button" class="button" id="metrics-refresh" hidden>Refresh</button>
+      </div>
+      <p>Last 24 hourly buckets, including the current hour. Payment challenges are counted as requests.</p>
+      <p id="metrics-status" role="status"></p>
+      <div class="provider-buttons" id="metrics-sign-in" hidden>
+        <a class="button button-dark" href="/wrap/">Sign in with passkey</a>
+      </div>
+      <div id="metrics-panel" hidden>
+        <dl class="dashboard-totals">
+          <div><dt>Requests</dt><dd id="total-requests"></dd></div>
+          <div><dt>Failures</dt><dd id="total-failures"></dd></div>
+          <div><dt>Average response time</dt><dd id="total-latency"></dd></div>
+        </dl>
+        <p id="metrics-window"></p>
+        <div class="traffic-chart" id="traffic-chart" role="img"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Endpoint</th><th scope="col">Requests</th><th scope="col">Failures</th><th scope="col">Avg. time</th></tr></thead>
+            <tbody id="metrics-endpoints"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <p class="dashboard-skill"><a class="provider-link" href="/skill.md" download="SKILL.md">Download the Looker agent skill</a></p>
+  </main>
+</body>
+</html>

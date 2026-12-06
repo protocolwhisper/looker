@@ -1,37 +1,13 @@
+import { readJson } from './json.js';
+import { handleProvider, pruneProviderSessions } from './provider.js';
+import { pruneApiMetrics, recordApiMetric } from './metrics.js';
+import { PAID_RPC_PATH, RPC_DISCOVERY_PATH, SPONSORED_RPC_PATH, rpcDemoRoutes, serveDemoRpc } from './rpc.js';
+
 const SAMPLE_PROMPT = 'Summarize public Hedera token transfers for account 0.0.789.';
 const RETENTION_SECONDS = 7 * 24 * 60 * 60;
 const MAX_KEYWORDS = 6;
 const GENERIC_URL_TERMS = new Set(['api', 'apis', 'www', 'docs', 'openapi', 'swagger', 'json', 'rest', 'graphql', 'co', 'com', 'net', 'org']);
-
-async function readJson(request, maxBytes, missingMessage, tooLongMessage) {
-  const mediaType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
-  if (mediaType !== 'application/json') {
-    return new Response('Expected application/json', { status: 415 });
-  }
-
-  const reader = request.body?.getReader();
-  if (!reader) return new Response(missingMessage, { status: 400 });
-
-  const decoder = new TextDecoder();
-  let body = '';
-  let bytes = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > maxBytes) {
-      await reader.cancel();
-      return new Response(tooLongMessage, { status: 413 });
-    }
-    body += decoder.decode(value, { stream: true });
-  }
-
-  try {
-    return JSON.parse(body + decoder.decode());
-  } catch {
-    return new Response('Invalid JSON', { status: 400 });
-  }
-}
+const METRIC_ROUTES = new Set(['/api/prompts', '/api/valuation', '/api/provider/draft', SPONSORED_RPC_PATH, PAID_RPC_PATH]);
 
 async function savePrompt(request, db) {
   const submission = await readJson(request, 2500, 'Enter a prompt', 'Prompt is too long');
@@ -104,23 +80,47 @@ async function valueApi(request, db) {
   });
 }
 
+async function dispatch(request, url, env) {
+  if (url.pathname === RPC_DISCOVERY_PATH) {
+    if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+    return Response.json(rpcDemoRoutes(env), { headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (url.pathname === SPONSORED_RPC_PATH || url.pathname === PAID_RPC_PATH) {
+    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+    return serveDemoRpc(request, url.pathname, env);
+  }
+  if (url.pathname.startsWith('/api/provider/')) return handleProvider(request, url, env);
+  const isValuation = url.pathname === '/api/valuation';
+  if (!isValuation && url.pathname !== '/api/prompts') return new Response('Not found', { status: 404 });
+  if (request.method !== 'POST') {
+    return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  }
+  const origin = request.headers.get('Origin');
+  if ((!isValuation || origin !== null) && origin !== url.origin) {
+    return new Response('Expected a same-origin request', { status: 403 });
+  }
+  return isValuation ? valueApi(request, env.PROMPTS) : savePrompt(request, env.PROMPTS);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const isValuation = url.pathname === '/api/valuation';
-    if (!isValuation && url.pathname !== '/api/prompts') return new Response('Not found', { status: 404 });
-    if (request.method !== 'POST') {
-      return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+    if (request.method !== 'POST' || !METRIC_ROUTES.has(url.pathname)) return dispatch(request, url, env);
+    const started = performance.now();
+    let failed = true;
+    try {
+      const response = await dispatch(request, url, env);
+      failed = response.status >= 400 && response.status !== 402;
+      return response;
+    } finally {
+      recordApiMetric(ctx, env.PROMPTS, url.pathname, started, failed);
     }
-    const origin = request.headers.get('Origin');
-    if ((!isValuation || origin !== null) && origin !== url.origin) {
-      return new Response('Expected a same-origin request', { status: 403 });
-    }
-    return isValuation ? valueApi(request, env.PROMPTS) : savePrompt(request, env.PROMPTS);
   },
 
   async scheduled(controller, env) {
     const cutoff = Math.floor(controller.scheduledTime / 1000) - RETENTION_SECONDS;
     await env.PROMPTS.prepare('DELETE FROM custom_prompts WHERE created_at <= ?').bind(cutoff).run();
+    await pruneProviderSessions(env.PROMPTS, Math.floor(controller.scheduledTime / 1000));
+    await pruneApiMetrics(env.PROMPTS, Math.floor(controller.scheduledTime / 1000));
   },
 };

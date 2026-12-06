@@ -3,11 +3,21 @@
 	"compatibility_date": "2026-12-06",
 	"main": "./worker/index.js",
 	"workers_dev": true,
+	"vars": {
+		"DEMO_RPC_PUBLIC_URL": "https://ethereum-sepolia-rpc.publicnode.com"
+	},
+	"build": {
+		"command": "bun build web/wrap.js --minify --outfile landing/wrap/app.js",
+		"watch_dir": "web"
+	},
 	"assets": {
 		"directory": "./landing",
 		"run_worker_first": [
 			"/api/prompts",
-			"/api/valuation"
+			"/api/valuation",
+			"/api/provider/*",
+			"/api/rpc/*",
+			"/call/rpc-paid"
 		]
 	},
 	"d1_databases": [
