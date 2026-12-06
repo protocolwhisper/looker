@@ -35,7 +35,8 @@ Open the URL printed by Wrangler. The Rust payment gateway runs separately.
 
 ## Guides
 
-- [RPC demo and API metrics](https://looker.protocol-eth.workers.dev/dashboard/) · [Looker agent skill](https://looker.protocol-eth.workers.dev/skill.md)
+- **Try the agent demo.** With the Looker skill installed, ask “Show me HBAR transfers three hops out from 0.0.100.” The skill uses the public Looker Worker and returns a synthetic transfer graph. [Looker agent skill](https://looker.protocol-eth.workers.dev/skill.md) · [OpenAPI spec](https://looker.protocol-eth.workers.dev/hedera-transfer-paths.openapi.json)
+- [RPC demo and API metrics](https://looker.protocol-eth.workers.dev/dashboard/)
 - [Demand API request and response](docs/guide.md#check-demand-for-an-api)
 - [Deploy the Worker and D1 database](docs/guide.md#publish-the-landing-page-on-cloudflare)
 - [Wrap your own API](docs/guide.md#wrap-your-own-api)

@@ -1,0 +1,72 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Looker HBAR transfer-path demo",
+    "version": "1.0.0",
+    "description": "Read-only rehearsal with synthetic transfers for account 0.0.100."
+  },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/api/hedera/transfer-paths": {
+      "post": {
+        "operationId": "getHbarTransferPaths",
+        "summary": "Show outgoing HBAR transfer paths up to three hops",
+        "description": "Runs against a fixture. Each path follows transfers in time order and stops before revisiting an account. Path results show transaction relationships and do not establish that the same funds moved along the path.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": { "type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$" },
+                  "hops": { "type": "integer", "minimum": 1, "maximum": 3 }
+                },
+                "required": ["account", "hops"],
+                "additionalProperties": false
+              },
+              "example": { "account": "0.0.100", "hops": 3 }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outgoing transfers, ordered by hop and time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["source", "asset", "account", "hops", "transfers"],
+                  "properties": {
+                    "source": { "type": "string", "enum": ["fixture"] },
+                    "asset": { "type": "string", "enum": ["HBAR"] },
+                    "account": { "type": "string" },
+                    "hops": { "type": "integer" },
+                    "transfers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["hop", "from", "to", "amount_tinybars", "consensus_second"],
+                        "properties": {
+                          "hop": { "type": "integer" },
+                          "from": { "type": "string" },
+                          "to": { "type": "string" },
+                          "amount_tinybars": { "type": "string" },
+                          "consensus_second": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid account or hop count" },
+          "404": { "description": "Account outside the fixture" },
+          "413": { "description": "Request too large" },
+          "415": { "description": "Expected application/json" }
+        }
+      }
+    }
+  }
+}

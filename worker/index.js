@@ -2,6 +2,7 @@ import { readJson } from './json.js';
 import { handleProvider, pruneProviderSessions } from './provider.js';
 import { pruneApiMetrics, recordApiMetric } from './metrics.js';
 import { PAID_RPC_PATH, RPC_DISCOVERY_PATH, SPONSORED_RPC_PATH, rpcDemoRoutes, serveDemoRpc } from './rpc.js';
+import { TRANSFER_PATHS_PATH, serveTransferPaths } from './transfer-paths.js';
 
 const SAMPLE_PROMPT = 'Summarize public Hedera token transfers for account 0.0.789.';
 const RETENTION_SECONDS = 7 * 24 * 60 * 60;
@@ -81,6 +82,10 @@ async function valueApi(request, db) {
 }
 
 async function dispatch(request, url, env) {
+  if (url.pathname === TRANSFER_PATHS_PATH) {
+    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+    return serveTransferPaths(request);
+  }
   if (url.pathname === RPC_DISCOVERY_PATH) {
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
     return Response.json(rpcDemoRoutes(env), { headers: { 'Cache-Control': 'no-store' } });

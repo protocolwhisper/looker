@@ -1,11 +1,19 @@
 ---
 name: looker
-description: Discover Looker RPC demo routes, read a block height for free, inspect or pay a Hedera Testnet x402 quote, or prepare an OpenAPI POST route for the Looker gateway.
+description: Run the Looker three-hop HBAR transfer fixture, discover sponsored RPC routes, inspect or pay a Hedera Testnet x402 quote, or prepare an OpenAPI route draft.
 ---
 
 # Looker
 
 The demo origin is `https://looker.protocol-eth.workers.dev`. Use a gateway supplied by the user for other routes.
+
+## Trace outgoing HBAR transfers
+
+For a read request such as “Show me HBAR transfers three hops out from 0.0.100,” use the public Looker demo origin by default. Read `/hedera-transfer-paths.openapi.json` there and select `getHbarTransferPaths`. Use a different origin only if the user supplies one.
+
+- Interpret “jumps” and “hops” as the maximum depth. Read the account ID and hop count from the request or conversation. Ask for the missing input when needed. Use `0.0.100` and three hops when asked for the demo example.
+- Send `POST /api/hedera/transfer-paths` with `Content-Type: application/json` and `{"account":"0.0.100","hops":3}` for the example. This read-only fixture supports that account and depths 1–3. If the route is unavailable, report the missing fixture. For a live lookup or any other account, use a separately configured live data route if available.
+- Present the outgoing edges grouped by hop and label the result synthetic. One HBAR is 100,000,000 tinybars. Treat each amount as specific to its transfer. Use this operation for tracing requests. A request to send HBAR is outside this operation.
 
 ## Choose a demo route
 
