@@ -1,0 +1,25 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Looker example upstream", "version": "0.1.0" },
+  "paths": {
+    "/lookup": {
+      "post": {
+        "summary": "Look up a public record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "account": { "type": "string" } },
+                "required": ["account"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "JSON lookup result" } }
+      }
+    }
+  }
+}

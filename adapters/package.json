@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bloxchain/contracts": "^2.0.0",
+    "@bloxchain/sdk": "^2.0.0",
+    "@hiero-ledger/sdk": "2.90.1",
+    "@x402/hedera": "^2.0.0",
+    "solc": "^0.8.24",
+    "viem": "^2.0.0"
+  }
+}

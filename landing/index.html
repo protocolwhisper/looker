@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn existing API routes into x402 endpoints so agents can discover services and pay per call.">
+  <title>Looker — Payments for your API</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="meadow" aria-hidden="true"></div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Looker</a>
+      <div class="nav-links"><a href="#how">How it works</a><a href="#protocol">Protocol</a><a href="#quickstart">Quickstart</a></div>
+      <a class="button button-light nav-action" href="#quickstart">Get started</a>
+    </nav>
+    <div class="intro">
+      <h1>Sell API calls<br><em>one at a time.</em></h1>
+      <p>Turn an existing API route into an x402 endpoint. Agents can discover it, see the price, and pay for a single call.</p>
+      <div class="actions">
+        <a class="button button-dark" href="#demo">Try API discovery</a>
+        <a class="button button-quiet" href="#how">See how it works</a>
+      </div>
+    </div>
+    <section class="gateway" id="demo" aria-label="API discovery demo">
+      <div class="gateway-bar">
+        <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Looker API Discovery</span>
+      </div>
+      <div class="gateway-body">
+        <form class="discovery-form" aria-describedby="demo-scope">
+          <label for="intent">What do you need an API for?</label>
+          <p id="demo-scope">Try the sample catalog. Suggestions and prices are illustrative.</p>
+          <textarea id="intent" rows="2" maxlength="400" required placeholder="Summarize public Hedera token transfers for account 0.0.789"></textarea>
+          <div class="discovery-actions">
+            <button type="button" class="sample" disabled>Use example prompt</button>
+            <button type="submit" class="button button-dark" disabled>Look into</button>
+          </div>
+        </form>
+        <noscript><p>Enable JavaScript to try API discovery.</p></noscript>
+        <div class="discovery-result">
+          <p id="match-status" role="status"></p>
+          <div id="route-match" hidden>
+            <strong>Hedera Token Transfer Summary</strong>
+            <p>Summarizes public token transfers for a Hedera account.</p>
+            <div class="route"><span>POST</span> <code>/call/lookup</code></div>
+            <pre><code id="match-body"></code></pre>
+            <dl class="match-details">
+              <div><dt>Network</dt><dd>Hedera Testnet</dd></div>
+              <div><dt>Example price</dt><dd>0.001 HBAR per call</dd></div>
+            </dl>
+            <details class="match-next">
+              <summary>What happens when an agent calls this route?</summary>
+              <p>The gateway returns HTTP 402 with payment terms. The agent signs a payment and retries. After settlement, the gateway forwards the request and returns the upstream JSON.</p>
+            </details>
+            <a class="match-link" href="#quickstart">Get started with the Looker skill</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="stack" aria-label="Protocol technologies">
+      <a href="#ens"><img src="https://ens.domains/assets/brand/mark/ens-mark-Blue.svg" alt="" width="24" height="24">ENS</a>
+      <a href="#hedera"><img src="https://hedera.com/assets/images/HH-logo-Black.jpg" alt="" width="24" height="24">Hedera</a>
+      <a href="#particle">Particle CS</a>
+    </div>
+  </header>
+  <main>
+    <section class="section" id="how">
+      <div class="section-heading">
+        <div><p class="eyebrow">How it works</p><h2>From a custom job<br>to a paid API call.</h2></div>
+      </div>
+      <figure class="call-flow">
+        <ol class="call-flow-track">
+          <li><strong>Agent</strong><span>Describes the job</span></li>
+          <li><strong>Looker</strong><span>Finds a matching API</span></li>
+          <li><strong>API provider</strong><span>Sets the price and returns the result</span></li>
+        </ol>
+        <figcaption>The agent gets the result. <strong>The provider gets paid per call.</strong></figcaption>
+      </figure>
+    </section>
+    <section class="protocol" id="protocol">
+      <div class="section">
+        <div class="section-heading">
+          <div><p class="eyebrow">Protocol</p><h2>Built for paid API calls.</h2></div>
+        </div>
+        <dl class="protocol-list">
+          <div id="hedera"><dt>Hedera</dt><dd>x402 payments settle to the API provider on Hedera Testnet.</dd></div>
+          <div id="ens"><dt>ENS</dt><dd>Planned discovery through <code>looker.ens</code>, an example name agents could resolve to find Looker’s API catalog and payment terms.</dd></div>
+          <div id="particle"><dt>Particle CS (Bloxchain)</dt><dd>Planned guardrails for the x402 wrapper. An agent proposes a route, and the wrapper serves it only after an authorized operator approves its configuration.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="quickstart" id="quickstart">
+      <div class="section quickstart-grid">
+        <div>
+          <p class="eyebrow">Quickstart</p>
+          <h2>Install the Looker skill.</h2>
+          <p>Install in your current Codex project, then ask Looker to find an API or help you offer a paid route.</p>
+          <p>Try asking <em>“Use Looker to find an API that summarizes Hedera token transfers.”</em></p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="terminal-language">Bash</span>
+            <button type="button" class="copy">Copy command</button>
+          </div>
+          <pre tabindex="0" aria-label="Looker skill install command"><code id="install-command"><span class="shell-command">mkdir</span> <span class="shell-option">-p</span> <span class="shell-path">.agents/skills/looker</span> <span class="shell-operator">&amp;&amp;</span>
+  <span class="shell-command">cp</span> <span class="shell-path">landing/skill.md</span> <span class="shell-operator">\</span>
+    <span class="shell-path">.agents/skills/looker/SKILL.md</span></code></pre>
+          <span class="visually-hidden" role="status" id="copy-status"></span>
+          <div class="terminal-footer">
+            <p id="install-context">Run from the root of the Looker checkout.</p>
+            <a id="skill-source" href="skill.md" download="SKILL.md">Download SKILL.md</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Looker</a></footer>
+  <script>
+    (() => {
+      const form = document.querySelector('.discovery-form');
+      const prompt = document.getElementById('intent');
+      const feedback = document.getElementById('match-status');
+      const result = document.getElementById('route-match');
+      const body = document.getElementById('match-body');
+      const sample = form.querySelector('.sample');
+      const find = form.querySelector('[type="submit"]');
+
+      function suggestRoute() {
+        const input = prompt.value.trim();
+        const account = (input.match(/\b\d+\.\d+\.\d+\b/) || [])[0];
+        const transfers = /\b(transfers?|transactions?|activity|sent|received|movements?)\b/i.test(input);
+        const hedera = /\b(hedera|hbar)\b/i.test(input);
+        const applies = Boolean(account || (hedera && transfers));
+
+        result.hidden = !applies;
+        if (!applies) {
+          feedback.textContent = 'No match in the sample catalog. Try a Hedera account ID or a token-transfer request.';
+          return;
+        }
+        body.textContent = JSON.stringify({ account: account || '<account ID>' });
+        feedback.textContent = account
+          ? 'Suggested API for account ' + account
+          : 'Suggested API. Add a Hedera account ID to complete the request.';
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        suggestRoute();
+      });
+      sample.addEventListener('click', () => {
+        prompt.value = 'Summarize public Hedera token transfers for account 0.0.789.';
+        suggestRoute();
+        prompt.focus();
+      });
+      prompt.addEventListener('input', () => {
+        if (!result.hidden) feedback.textContent = 'Prompt updated. Choose Look into to refresh the suggestion.';
+      });
+
+      sample.disabled = false;
+      find.disabled = false;
+    })();
+  </script>
+</body>
+</html>

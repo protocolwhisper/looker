@@ -1,0 +1,30 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Hedera transfer analytics", "version": "0.1.0"},
+  "paths": {
+    "/hedera/transfer-summary": {
+      "post": {
+        "summary": "Rank recipients of outgoing Hedera token transfers and return source transactions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {"type": "string"},
+                  "token": {"type": "string"},
+                  "start_second": {"type": "integer"},
+                  "end_second": {"type": "integer"}
+                },
+                "required": ["account", "token", "start_second", "end_second"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {"200": {"description": "Ranked recipients and transaction evidence"}}
+      }
+    }
+  }
+}

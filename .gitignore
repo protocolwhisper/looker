@@ -1,0 +1,7 @@
+/target/
+/state/
+.env
+.env.*
+!.env.example
+!.env.buyer.example
+/adapters/node_modules/
