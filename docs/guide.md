@@ -43,6 +43,17 @@ bun run dev
 
 Open the URL printed by Wrangler, usually `http://localhost:8787`. Use that origin in the `curl` example above to test the route against your local D1 database.
 
+## Discover an API through ENS
+
+Set the `com.looker.openapi` text record on an ENS name you manage to the HTTPS URL of your OpenAPI document. Give the agent that ENS name to discover the provider's API. To check a record directly, install the adapters and run the resolver.
+
+```sh
+npm ci --prefix adapters
+node adapters/resolve-ens.mjs 'your-name.eth'
+```
+
+For a public read during the demo, run `node adapters/resolve-ens.mjs ens.eth url`. Then ask Looker to show HBAR transfers three hops out from `0.0.100`. The latter uses the public Looker origin and synthetic transfers.
+
 ## RPC demo and metrics
 
 Look up the two demo routes with `GET /api/rpc/routes`. Both accept `{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}`. The sponsored route `POST /api/rpc/sponsored` uses Hashio on Hedera Testnet (chain ID 296) by default and is free to the caller. The paid route `POST /call/rpc-paid` returns the gateway's x402 challenge when its gateway is configured. [API dashboard](https://looker.protocol-eth.workers.dev/dashboard/)

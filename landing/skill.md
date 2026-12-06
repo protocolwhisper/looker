@@ -1,11 +1,17 @@
 ---
 name: looker
-description: Run the Looker three-hop HBAR transfer fixture, discover sponsored RPC routes, inspect or pay a Hedera Testnet x402 quote, or prepare an OpenAPI route draft.
+description: Discover Looker API specs through ENS text records, run the three-hop HBAR fixture, use sponsored Hedera RPC, or prepare x402 routes.
 ---
 
 # Looker
 
 The demo origin is `https://looker.protocol-eth.workers.dev`. Use a gateway supplied by the user for other routes.
+
+## Discover an API through ENS
+
+When the user supplies an ENS name for API discovery, resolve its `com.looker.openapi` text record on Ethereum mainnet. This record contains an HTTPS OpenAPI URL. In the Looker checkout, run `npm ci --prefix adapters` once, then `node adapters/resolve-ens.mjs <name.eth>`. Set `LOOKER_ENS_RPC` to an Ethereum mainnet RPC URL if needed. Review the resolved spec and check that its operation and server match the user's requested job before making a call. If the record is missing, report that and ask for an OpenAPI URL.
+
+To demo a public ENS read independently, run `node adapters/resolve-ens.mjs ens.eth url`. That record is the ENS website URL. Use the public Looker demo origin for the HBAR walkthrough.
 
 ## Trace outgoing HBAR transfers
 
