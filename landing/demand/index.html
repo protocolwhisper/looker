@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check API demand · Looker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script src="/demand/app.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <header class="hero dashboard-hero">
+    <div class="meadow" aria-hidden="true"></div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Looker</a>
+      <a class="button button-light" href="/dashboard/">API dashboard</a>
+    </nav>
+    <div class="intro"><h1>Check demand<br>for your API.</h1></div>
+  </header>
+  <main class="section dashboard">
+      <div class="gateway valuation-panel">
+        <div class="gateway-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Last 7 days</span>
+        </div>
+        <div class="gateway-body">
+          <form class="discovery-form valuation-form" aria-describedby="valuation-scope">
+            <p id="valuation-scope">See how often related topics appear in Looker discovery prompts.</p>
+            <div class="valuation-fields">
+              <div class="valuation-field">
+                <label for="valuation-url">API URL</label>
+                <input id="valuation-url" type="url" required maxlength="2048" autocapitalize="none" spellcheck="false" placeholder="https://api.example.com/weather">
+              </div>
+              <div class="valuation-field">
+                <label for="valuation-keywords">Keywords <small>(optional)</small></label>
+                <input id="valuation-keywords" type="text" maxlength="245" placeholder="weather, forecast" aria-describedby="valuation-keyword-help">
+                <p id="valuation-keyword-help">Add up to six comma-separated terms, or let Looker use the URL.</p>
+              </div>
+            </div>
+            <div class="discovery-actions"><button type="submit" class="button button-dark" disabled>Check demand</button></div>
+            <p id="valuation-result" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+  </main>
+</body>
+</html>

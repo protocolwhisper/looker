@@ -236,3 +236,23 @@ h2 { font-size: clamp(3rem, 5.3vw, 5rem); }
 .shell-option { color: #bbcbff; }
 .shell-path { color: #d8efaa; }
 .shell-operator { color: #f9d1ff; }
+
+.valuation-cta-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--mist);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.valuation-cta h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+.valuation-cta p { margin-top: 14px; max-width: 46ch; color: var(--muted); }
+.valuation-cta .button { justify-self: start; gap: 12px; border-radius: 5px; color: white; }
+@media (max-width: 760px) {
+  .valuation-cta-inner { grid-template-columns: 1fr; }
+}
+.dashboard .valuation-panel { width: 100%; }

@@ -23,7 +23,7 @@
       <p>Turn an existing API route into an x402 endpoint. Agents can discover it, see the price, and pay for a single call.</p>
       <div class="actions">
         <a class="button button-dark" href="#demo">Try API discovery</a>
-        <a class="button button-quiet" href="#valuation">Check API demand</a>
+        <a class="button button-quiet" href="/demand/">Check API demand</a>
       </div>
     </div>
     <section class="gateway" id="demo" aria-label="API discovery demo">
@@ -70,31 +70,13 @@
     </div>
   </header>
   <main>
-    <section class="section" id="valuation">
-      <div class="section-heading"><h2>Check demand for your API.</h2></div>
-      <div class="gateway valuation-panel">
-        <div class="gateway-bar">
-          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>Last 7 days</span>
+    <section class="section valuation-cta" id="valuation">
+      <div class="valuation-cta-inner">
+        <div>
+          <h2>Is there demand for your API?</h2>
+          <p>Enter your API URL to see how often people searched Looker for related topics in the past seven days.</p>
         </div>
-        <div class="gateway-body">
-          <form class="discovery-form valuation-form" aria-describedby="valuation-scope">
-            <p id="valuation-scope">See how often related topics appear in Looker discovery prompts.</p>
-            <div class="valuation-fields">
-              <div class="valuation-field">
-                <label for="valuation-url">API URL</label>
-                <input id="valuation-url" type="url" required maxlength="2048" autocapitalize="none" spellcheck="false" placeholder="https://api.example.com/weather">
-              </div>
-              <div class="valuation-field">
-                <label for="valuation-keywords">Keywords <small>(optional)</small></label>
-                <input id="valuation-keywords" type="text" maxlength="245" placeholder="weather, forecast" aria-describedby="valuation-keyword-help">
-                <p id="valuation-keyword-help">Add up to six comma-separated terms, or let Looker use the URL.</p>
-              </div>
-            </div>
-            <div class="discovery-actions"><button type="submit" class="button button-dark" disabled>Check demand</button></div>
-            <p id="valuation-result" role="status" aria-live="polite"></p>
-          </form>
-        </div>
+        <a class="button button-dark" href="/demand/">Check API demand <span aria-hidden="true">→</span></a>
       </div>
     </section>
     <section class="section" id="how">

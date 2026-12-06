@@ -2,8 +2,24 @@
 
 Looker helps API providers check demand for an endpoint and sell API calls with x402 on Hedera Testnet.
 
-- **Check demand.** Submit an HTTPS API URL and optional keywords to see a signal based on the last seven days of Looker discovery prompts. [Try the live form](https://looker.protocol-eth.workers.dev/#valuation)
-- **Charge per call.** Sign in with a passkey to prepare an OpenAPI route draft, then serve it through the Rust payment gateway. [Wrap an API](https://looker.protocol-eth.workers.dev/wrap/) · [Run the payment demo](docs/guide.md#quickstart-with-the-sqlite-example)
+## Use case
+
+Give an agent a read-only API call it can discover and run. Looker’s first integration reads the latest block height from Hashio on Hedera Testnet. The sponsored call is free to the caller. [Try it on Cloudflare](https://looker.protocol-eth.workers.dev/dashboard/)
+
+## First integration
+
+1. Read [the RPC catalog](https://looker.protocol-eth.workers.dev/api/rpc/routes) to see which routes are available.
+2. Call the sponsored route.
+
+   ```sh
+   curl -fsS https://looker.protocol-eth.workers.dev/api/rpc/sponsored \
+     -H 'Content-Type: application/json' \
+     --data '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}'
+   ```
+
+3. Read the hex block height in `result`, or sign in with a passkey to view request metrics. [Get the agent skill](https://looker.protocol-eth.workers.dev/skill.md)
+
+For your own API, start with the [demand checker](https://looker.protocol-eth.workers.dev/demand/) or [draft an x402 route](https://looker.protocol-eth.workers.dev/wrap/). Paid calls require a hosted Rust gateway.
 
 ## Run the web demo locally
 
