@@ -3,6 +3,7 @@ const sponsored = document.getElementById('sponsored-run');
 const paid = document.getElementById('paid-run');
 const metricsStatus = document.getElementById('metrics-status');
 const panel = document.getElementById('metrics-panel');
+const signIn = document.getElementById('metrics-sign-in');
 const refresh = document.getElementById('metrics-refresh');
 const metricRows = document.getElementById('metrics-endpoints');
 const chart = document.getElementById('traffic-chart');
@@ -96,12 +97,13 @@ async function loadMetrics() {
     if (response.status === 401) {
       panel.hidden = true;
       refresh.hidden = true;
-      document.getElementById('metrics-sign-in').hidden = false;
+      signIn.hidden = false;
       metricsStatus.textContent = 'Sign in to view API traffic.';
       return;
     }
     if (!response.ok) throw new Error();
     const requests = renderMetrics(await response.json());
+    signIn.hidden = true;
     metricsStatus.textContent = requests ? '' : 'No API traffic recorded in this window yet.';
     panel.hidden = false;
     refresh.hidden = false;

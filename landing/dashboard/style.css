@@ -3,6 +3,7 @@
 .dashboard h2 { font-size: 1.8rem; margin-bottom: 8px; }
 .dashboard-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .dashboard-heading button { background: white; border: 1px solid var(--line); border-radius: 5px; }
+#metrics-sign-in[hidden] { display: none; }
 .dashboard [role="status"]:not(:empty), .dashboard-skill { margin-top: 12px; }
 .dashboard-totals { display: flex; flex-wrap: wrap; gap: 16px 38px; }
 .dashboard-totals dt { color: var(--muted); }

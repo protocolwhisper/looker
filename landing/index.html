@@ -72,16 +72,30 @@
   <main>
     <section class="section" id="valuation">
       <div class="section-heading"><h2>Check demand for your API.</h2></div>
-      <form class="discovery-form valuation-form" aria-describedby="valuation-scope">
-        <p id="valuation-scope">See how often related topics appear in Looker’s discovery prompts from the past seven days. The result is a demand signal.</p>
-        <label for="valuation-url">API URL</label>
-        <input id="valuation-url" type="url" required maxlength="2048" placeholder="https://api.example.com/weather">
-        <label for="valuation-keywords">Keywords <small>(optional)</small></label>
-        <input id="valuation-keywords" type="text" maxlength="245" placeholder="weather, forecast" aria-describedby="valuation-keyword-help">
-        <p id="valuation-keyword-help">Enter up to six comma-separated terms, or use keywords from the URL.</p>
-        <div class="discovery-actions"><button type="submit" class="button button-dark" disabled>Check demand</button></div>
-        <p id="valuation-result" role="status" aria-live="polite"></p>
-      </form>
+      <div class="gateway valuation-panel">
+        <div class="gateway-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Last 7 days</span>
+        </div>
+        <div class="gateway-body">
+          <form class="discovery-form valuation-form" aria-describedby="valuation-scope">
+            <p id="valuation-scope">See how often related topics appear in Looker discovery prompts.</p>
+            <div class="valuation-fields">
+              <div class="valuation-field">
+                <label for="valuation-url">API URL</label>
+                <input id="valuation-url" type="url" required maxlength="2048" autocapitalize="none" spellcheck="false" placeholder="https://api.example.com/weather">
+              </div>
+              <div class="valuation-field">
+                <label for="valuation-keywords">Keywords <small>(optional)</small></label>
+                <input id="valuation-keywords" type="text" maxlength="245" placeholder="weather, forecast" aria-describedby="valuation-keyword-help">
+                <p id="valuation-keyword-help">Add up to six comma-separated terms, or let Looker use the URL.</p>
+              </div>
+            </div>
+            <div class="discovery-actions"><button type="submit" class="button button-dark" disabled>Check demand</button></div>
+            <p id="valuation-result" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
     </section>
     <section class="section" id="how">
       <div class="section-heading">

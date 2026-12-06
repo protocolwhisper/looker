@@ -128,9 +128,19 @@ h2 { font-size: clamp(3rem, 5.3vw, 5rem); }
   font: inherit;
 }
 .discovery-form textarea { min-height: 76px; resize: vertical; }
-.valuation-form { max-width: 42rem; }
+#valuation { padding-bottom: 24px; }
+.valuation-panel { width: min(100%, 850px); margin-inline: 0; border-color: var(--line); box-shadow: 0 16px 38px #03194312; }
+.valuation-form { gap: 16px; }
+.valuation-fields { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px 18px; }
+.valuation-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.valuation-field small { color: var(--muted); font-weight: 400; }
 .valuation-form input { min-height: 44px; }
-#valuation-keyword-help { color: var(--muted); font-size: .875rem; }
+#valuation-scope, #valuation-keyword-help { color: var(--muted); font-size: .875rem; }
+#valuation-result:empty { position: absolute; }
+#valuation-result:not(:empty) { padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: white; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .valuation-fields { grid-template-columns: 1fr; }
+}
 .discovery-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .discovery-actions .button { border-radius: 5px; color: white; }
 .sample { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
