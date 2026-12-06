@@ -1,80 +1,87 @@
 # Looker
 
-Looker wraps an existing JSON API behind Hedera Testnet x402. The Rust CLI creates a route configuration from OpenAPI. The gateway publishes the route, calls the facilitator, and forwards a paid request to the upstream.
+Looker adds Hedera Testnet x402 payments to an existing JSON API. Import a POST endpoint from OpenAPI and serve it through the Rust gateway. A buyer discovers the route, receives an HTTP 402 payment challenge, and retries with a signed payment. The gateway uses a facilitator to verify and settle the payment, and forwards the request to the upstream API.
 
-## Set up the seller
+## Quickstart with the SQLite example
 
-Copy `.env.example` to `.env` if needed. Set `LOOKER_RECIPIENT` to the seller’s public Hedera Testnet account ID. The gateway does not need the seller’s private key. The example charges 100,000 tinybars (0.001 HBAR) through Blocky402 Testnet.
+You’ll need Rust with Cargo, SQLite 3.38+, curl, and a public Hedera Testnet account ID for the seller. The example charges 100,000 tinybars (0.001 HBAR) through Blocky402 Testnet.
 
-Run an upstream that accepts `POST /lookup` and returns JSON, then import and start its wrapped route.
-
-```sh
-cargo run -- import examples/openapi.json http://127.0.0.1:8081 /lookup lookup > route.json
-cargo run -- serve route.json http://127.0.0.1:8080 127.0.0.1:8080 state
-```
-
-The Rust CLI reads `.env` from the working directory. Exported variables take precedence. Import the route again after changing the recipient, asset, or price, since those fields are saved in `route.json`.
-
-```sh
-curl -i http://127.0.0.1:8080/routes
-curl -i http://127.0.0.1:8080/call/lookup \
-  -H 'Content-Type: application/json' -d '{"account":"0.0.789"}'
-```
-
-The second call returns HTTP 402 with the price, asset, network, and recipient. At this point no payment has been made.
-
-## Optional test buyer
-
-Use a separate funded Hedera Testnet account to simulate a customer. Copy `.env.buyer.example` to `.env.buyer` and fill in the test buyer’s account ID and ECDSA private key. The key authorizes this account to spend its own HBAR. The signing command reads it locally and emits a signed payment. The gateway receives only that signed payment. Both local environment files are ignored by Git.
-
-With Node and `@x402/hedera` installed for the adapter, save the decoded `PAYMENT-REQUIRED` header as `challenge.json` and sign it.
-
-```sh
-node --env-file=.env --env-file=.env.buyer adapters/sign-hedera.mjs < challenge.json > payment.json
-curl -i http://127.0.0.1:8080/call/lookup \
-  -H 'Content-Type: application/json' \
-  -H "PAYMENT-SIGNATURE: $(base64 < payment.json | tr -d '\n')" \
-  -d '{"account":"0.0.789"}'
-```
-
-The signer uses the seller settings as its default recipient, asset, and maximum. To test a different seller or price, set `LOOKER_EXPECTED_RECIPIENT`, `LOOKER_EXPECTED_ASSET`, or `LOOKER_MAX_AMOUNT` in `.env.buyer`. Decode the response’s `PAYMENT-RESPONSE` header to get the transaction ID for HashScan. For a retry, reuse the same request and signed payment.
-
-Use one gateway process per state directory. A confirmed settlement can replay its saved response using the original signed payment. If settlement is uncertain, reconcile against the facilitator and Hedera before taking further payment. Wrap read-only upstream operations in this milestone because delivery after an interrupted upstream response can run again.
-
-## SQLite-backed Hedera example
-
-`POST /hedera/transfer-summary` answers “Where did this account send this token during this time window?” in one API call. The [SQL query](examples/hedera/transfer-summary.sql) groups multiple transfer entries from the same transaction, ranks recipient totals, and uses a window function to select the three largest source transactions for each recipient. The response includes the overall total and up to 25 ranked recipients. Amounts are strings in atomic units.
-
-Use SQLite 3.38 or newer. Seed a new demo database and run the upstream in one terminal.
+Copy `.env.example` to `.env` if you haven’t already, then set `LOOKER_RECIPIENT` to the seller’s public account ID. The gateway only needs that public ID. Run the following in a terminal to initialize the demo database and start the upstream.
 
 ```sh
 mkdir -p state
-cat examples/hedera/schema.sql examples/hedera/fixture.sql | sqlite3 -bail state/hedera-demo.sqlite
+if [ ! -e state/hedera-demo.sqlite ]; then
+  cat examples/hedera/schema.sql examples/hedera/fixture.sql | sqlite3 -bail state/hedera-demo.sqlite
+fi
 cargo run -- hedera-example 127.0.0.1:8081 state/hedera-demo.sqlite
 ```
 
-Import the upstream’s [OpenAPI document](examples/hedera/openapi.json) and launch the gateway in another terminal. Use a separate state directory for this route.
+In a second terminal, import the route and start the gateway.
 
 ```sh
 cargo run -- import examples/hedera/openapi.json http://127.0.0.1:8081 \
   /hedera/transfer-summary transfer-summary > state/transfer-summary.json
-cargo run -- serve state/transfer-summary.json http://127.0.0.1:8080 127.0.0.1:8080 state/transfer-payments
-curl -i http://127.0.0.1:8080/call/transfer-summary \
-  -H 'Content-Type: application/json' \
-  -d '{"account":"0.0.100","token":"0.0.300","start_second":1700000000,"end_second":1700000005}'
+cargo run -- serve state/transfer-summary.json http://127.0.0.1:8080 \
+  127.0.0.1:8080 state/transfer-payments
 ```
 
-Follow the optional test-buyer steps above with this route and preserve the exact request on the paid retry. With the provided fixture, the result is 1,600 atomic units across two recipients. The SQLite database represents a local index populated by the fixture or an upstream data loader. The service queries only the rows loaded into it.
+In a third terminal, list the route and save a payment challenge. The expected status for the POST is `402 Payment Required`. Requesting a challenge is free.
 
-Run `cargo test paid_imported_hedera_route_runs_sqlite_and_replays_without_resettlement` for the end-to-end fixture. It imports the served OpenAPI document, exchanges HTTP messages in memory, uses a simulated facilitator, and runs the real query against SQLite. It also checks that a replay after restarting the gateway returns the saved result and that reusing the payment with different inputs is rejected.
+```sh
+curl -sS http://127.0.0.1:8080/routes
+cat > state/request.json <<'JSON'
+{"account":"0.0.100","token":"0.0.300","start_second":1700000000,"end_second":1700000005}
+JSON
+curl -sS -D - -o state/challenge.json http://127.0.0.1:8080/call/transfer-summary \
+  -H 'Content-Type: application/json' --data-binary @state/request.json
+cat state/challenge.json
+```
 
-## Scope of this milestone
+## Pay with a test buyer
 
-A server instance hosts one route. The importer accepts local or HTTPS OpenAPI JSON and inline flat scalar request schemas for POST endpoints. Use trusted specs, upstreams, and facilitator configuration. Authenticated upstreams and sponsored calls remain outside the current gateway path.
+Use a separate funded Hedera Testnet account to simulate a customer. Copy `.env.buyer.example` to `.env.buyer` and fill in the test buyer’s account ID and ECDSA private key. The key authorizes this account to spend its own HBAR. The signing command reads it locally and emits a signed payment. The gateway receives only that signed payment. Both local environment files are ignored by Git.
+
+Install the adapters with Node.js 22+ and npm. The gateway returns the challenge as JSON in the response body and as a Base64-encoded value in the `PAYMENT-REQUIRED` header. The quickstart saves the JSON body as `state/challenge.json`. Sign it, then retry with the exact same request body.
+
+```sh
+npm ci --prefix adapters
+node --env-file=.env --env-file=.env.buyer adapters/sign-hedera.mjs \
+  < state/challenge.json > state/payment.json
+curl -i http://127.0.0.1:8080/call/transfer-summary \
+  -H 'Content-Type: application/json' \
+  -H "PAYMENT-SIGNATURE: $(base64 < state/payment.json | tr -d '\n')" \
+  --data-binary @state/request.json
+```
+
+The signer uses the seller settings as its default recipient, asset, and maximum. To test a different seller or price, set `LOOKER_EXPECTED_RECIPIENT`, `LOOKER_EXPECTED_ASSET`, or `LOOKER_MAX_AMOUNT` in `.env.buyer`. Decode the response’s `PAYMENT-RESPONSE` header to get the transaction ID for HashScan. For a retry, reuse the same request and signed payment.
+
+Use one gateway process per state directory. A confirmed settlement can replay its saved response using the original signed payment. If settlement is uncertain, reconcile against the facilitator and Hedera before taking further payment.
+
+## Wrap your own API
+
+Start a JSON upstream that accepts `POST /lookup`, then import and serve the route. Replace the example spec, upstream origin, and path with your API details as needed.
+
+```sh
+mkdir -p state
+cargo run -- import examples/openapi.json http://127.0.0.1:8081 /lookup lookup > state/lookup.json
+cargo run -- serve state/lookup.json http://127.0.0.1:8080 127.0.0.1:8080 state/lookup-payments
+```
+
+The importer accepts local or HTTPS OpenAPI JSON with an inline, flat scalar request schema. Each gateway process serves one route and uses its own state directory. Use trusted specs, upstreams, and facilitator settings. The current gateway supports read-only upstream operations and unauthenticated upstreams. An interrupted upstream response can cause the operation to run again.
+
+The CLI loads `.env` from the working directory. Exported variables take precedence. Reimport the route after changing the recipient, asset, or price, which are saved in the route JSON.
+
+## Run the tests
+
+```sh
+cargo test --locked
+```
+
+The end-to-end fixture uses a simulated facilitator and the real [SQLite query](examples/hedera/transfer-summary.sql). It checks that paid requests return the expected fixture data, a replay after restart returns the saved response, and reusing a payment with different inputs is rejected. The demo fixture returns 1,600 atomic units across two recipients. The API ranks up to 25 recipients and includes their three largest source transactions. Amounts are strings in atomic units.
 
 ## Live Hedera and Particle demo
 
-From a network-enabled terminal, run `bash scripts/hedera-demo.sh` to resolve the funded accounts, start both services, and verify one Hedera Testnet payment. It defaults to the funded `state/hedera-faucet-buyer.pem` key and reuses the saved payment on repeat runs. After configuring the Sepolia registry below, use `bash scripts/hedera-demo.sh governed` to run the same demo with the on-chain approval check enabled.
+From a network-enabled terminal, run `bash scripts/hedera-demo.sh` to resolve the funded accounts, start both services, and verify one Hedera Testnet payment. It expects a funded buyer PEM at `state/hedera-faucet-buyer.pem` by default and reuses the saved payment on repeat runs. After configuring the Sepolia registry below, use `bash scripts/hedera-demo.sh governed` to run the same demo with the on-chain approval check enabled.
 
 Use a network-enabled machine with Node 22+, npm, Rust, OpenSSL, and SQLite. Install the command adapters with `npm install --prefix adapters`. Keep test keys under the ignored `state/` directory. For a fresh checkout, generate them locally without overwriting existing keys.
 
